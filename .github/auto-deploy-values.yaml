@@ -35,3 +35,59 @@ readinessProbe:
   timeoutSeconds: 3
   scheme: "HTTP"
   probeType: "httpGet"
+# Redirect the legacy host (still indexed by search engines) to the canonical url.
+# Separate gateway, because `*.acdh-ch-dev.oeaw.ac.at` needs the `acdh-prod` issuer.
+customResources:
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: Gateway
+    metadata:
+      name: youbeon-frontend-legacy
+      annotations:
+        cert-manager.io/cluster-issuer: "acdh-prod"
+    spec:
+      gatewayClassName: traefik
+      listeners:
+        - name: http-youbeon-frontend-acdh-ch-dev-oeaw-ac-at
+          hostname: youbeon-frontend.acdh-ch-dev.oeaw.ac.at
+          port: 8000
+          protocol: HTTP
+          allowedRoutes:
+            namespaces:
+              from: Same
+        - name: https-youbeon-frontend-acdh-ch-dev-oeaw-ac-at
+          hostname: youbeon-frontend.acdh-ch-dev.oeaw.ac.at
+          port: 8443
+          protocol: HTTPS
+          tls:
+            mode: Terminate
+            certificateRefs:
+              - kind: Secret
+                name: youbeon-frontend-acdh-ch-dev-tls
+          allowedRoutes:
+            namespaces:
+              from: Same
+  - apiVersion: gateway.networking.k8s.io/v1
+    kind: HTTPRoute
+    metadata:
+      name: youbeon-frontend-legacy-redirect
+    spec:
+      hostnames:
+        - youbeon-frontend.acdh-ch-dev.oeaw.ac.at
+      parentRefs:
+        - kind: Gateway
+          name: youbeon-frontend-legacy
+          sectionName: http-youbeon-frontend-acdh-ch-dev-oeaw-ac-at
+        - kind: Gateway
+          name: youbeon-frontend-legacy
+          sectionName: https-youbeon-frontend-acdh-ch-dev-oeaw-ac-at
+      rules:
+        - matches:
+            - path:
+                type: PathPrefix
+                value: /
+          filters:
+            - type: RequestRedirect
+              requestRedirect:
+                scheme: https
+                hostname: app.youbeon.eu
+                statusCode: 301
