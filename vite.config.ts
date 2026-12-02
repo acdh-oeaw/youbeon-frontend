@@ -12,6 +12,7 @@ const env = loadEnv(process.env.NODE_ENV!, process.cwd());
 
 const canonicalUrl = env.VITE_APP_BASE_URL;
 const title = [metadata.shortTitle, metadata.title].join(" - ");
+const googleSiteVerification = env.VITE_APP_GOOGLE_SITE_VERIFICATION;
 
 /**
  * Plugin to add `<title>` and `<meta>` to `index.html`.
@@ -60,6 +61,15 @@ function meta(): Plugin {
 						attrs: { property: "og:locale", content: metadata.locale },
 						injectTo: "head",
 					},
+					...(googleSiteVerification
+						? [
+								{
+									tag: "meta",
+									attrs: { name: "google-site-verification", content: googleSiteVerification },
+									injectTo: "head" as const,
+								},
+							]
+						: []),
 				],
 			};
 		},
