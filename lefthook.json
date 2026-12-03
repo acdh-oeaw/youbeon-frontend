@@ -1,0 +1,24 @@
+{
+	"$schema": "https://json.schemastore.org/lefthook.json",
+	"pre-commit": {
+		"jobs": [
+			{
+				"name": "lint-code",
+				"glob": "*.{cjs,js,mjs,ts,tsx,vue}",
+				"run": "pnpm exec oxlint --fix --no-error-on-unmatched-pattern {staged_files}",
+				"stage_fixed": true
+			},
+			{
+				"name": "lint-styles",
+				"glob": "*.{css,html,vue}",
+				"run": "pnpm exec stylelint --cache --fix {staged_files}",
+				"stage_fixed": true
+			},
+			{
+				"name": "format",
+				"run": "pnpm exec oxfmt --no-error-on-unmatched-pattern --write {staged_files}",
+				"stage_fixed": true
+			}
+		]
+	}
+}

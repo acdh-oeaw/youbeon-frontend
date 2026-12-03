@@ -1,10 +1,13 @@
 # syntax=docker/dockerfile:1
 
-FROM node:26-slim AS build
+# Exact versions resolved from the `devEngines` ranges in package.json.
+ARG NODE_VERSION
+ARG PNPM_VERSION
 
-# install the pnpm version set in `devEngines.packageManager`.
-COPY package.json /tmp/package.json
-RUN npm install --global "pnpm@$(node --print 'require("/tmp/package.json").devEngines.packageManager.version')"
+FROM node:${NODE_VERSION:?required}-slim AS build
+
+ARG PNPM_VERSION
+RUN npm install --global "pnpm@${PNPM_VERSION:?required}"
 
 RUN mkdir /app && chown -R node:node /app
 WORKDIR /app
