@@ -1,6 +1,10 @@
 :3000 {
 	root * /srv
 
+	handle /health {
+		respond "OK" 200
+	}
+
 	handle /assets/* {
 		@exists file
 		header @exists Cache-Control "public, max-age=31536000, immutable"
